@@ -49,6 +49,10 @@
             letter-spacing: -0.5px;
         }
 
+        .header-content {
+            position: relative;
+        }
+
         .header p {
             font-size: 14px;
             opacity: 0.95;
@@ -198,6 +202,154 @@
             width: 100%;
         }
 
+        .settings-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .settings-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 10% auto;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 90%;
+            max-width: 500px;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #667eea;
+        }
+
+        .modal-text {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .modal input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: 'Courier New', monospace;
+            box-sizing: border-box;
+        }
+
+        .modal input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .modal-buttons button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .modal-buttons .cancel-btn {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .modal-buttons .cancel-btn:hover {
+            background: #e0e0e0;
+        }
+
+        .modal-buttons .save-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .modal-buttons .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(102, 126, 234, 0.3);
+        }
+
+        .api-status {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .api-status.connected {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .api-status.not-connected {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .header {
+            position: relative;
+        }
+
         #foodInput {
             flex: 1;
             padding: 12px 18px;
@@ -311,6 +463,7 @@
 <body>
     <div class="container">
         <div class="header">
+            <button class="settings-btn" onclick="openSettingsModal()">⚙️ ตั้งค่า API</button>
             <h1>🩺 DiabeCare Assistant</h1>
             <p>ที่ปรึกษาอาหารสำหรับผู้ป่วยเบาหวานชนิดที่ 2</p>
         </div>
@@ -344,15 +497,96 @@
         </div>
     </div>
 
+    <!-- API Setup Modal -->
+    <div id="apiModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">⚙️ ตั้งค่า API Key</div>
+            
+            <div id="apiStatus" class="api-status not-connected">❌ ยังไม่ได้ตั้งค่า API Key</div>
+            
+            <div class="modal-text">
+                📌 <strong>ขั้นตอน:</strong>
+                <ol style="margin: 10px 0 0 20px;">
+                    <li>ไปที่ <a href="https://openrouter.ai" target="_blank">openrouter.ai</a></li>
+                    <li>สมัครสมาชิก (ฟรี)</li>
+                    <li>ไปที่ API Keys → Create New Key</li>
+                    <li>คัดลอก Key แล้ววางด้านล่าง</li>
+                </ol>
+            </div>
+            
+            <input 
+                type="password" 
+                id="apiKeyInput" 
+                placeholder="วางรหัส API Key ของคุณที่นี่" 
+                autocomplete="off"
+            >
+            
+            <div class="modal-buttons">
+                <button class="cancel-btn" onclick="closeSettingsModal()">ยกเลิก</button>
+                <button class="save-btn" onclick="saveAPIKey()">💾 บันทึก</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         // OpenRouter API Configuration
-        // ⚠️ Add your API key here or set via environment variable
-        const OPENROUTER_API_KEY = 'YOUR_OPENROUTER_API_KEY_HERE';
+        let OPENROUTER_API_KEY = localStorage.getItem('openrouter_api_key') || '';
         const GROQ_API_URL = 'https://openrouter.ai/api/v1/chat/completions';
 
         let conversationHistory = [];
         let awaitingConfirmation = false;
         let lastFoodQuery = '';
+
+        // API Setup Functions
+        function openSettingsModal() {
+            const modal = document.getElementById('apiModal');
+            modal.style.display = 'block';
+            document.getElementById('apiKeyInput').value = OPENROUTER_API_KEY;
+            updateAPIStatus();
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('apiModal').style.display = 'none';
+        }
+
+        function saveAPIKey() {
+            const apiKey = document.getElementById('apiKeyInput').value.trim();
+            
+            if (!apiKey) {
+                alert('❌ กรุณาวาง API Key ก่อน');
+                return;
+            }
+
+            if (!apiKey.startsWith('sk-or')) {
+                alert('⚠️ ดูเหมือนไม่ใช่ OpenRouter API Key (ต้องขึ้นต้นด้วย sk-or-)');
+                return;
+            }
+
+            localStorage.setItem('openrouter_api_key', apiKey);
+            OPENROUTER_API_KEY = apiKey;
+            updateAPIStatus();
+            alert('✅ บันทึก API Key สำเร็จ!');
+            closeSettingsModal();
+        }
+
+        function updateAPIStatus() {
+            const statusDiv = document.getElementById('apiStatus');
+            if (OPENROUTER_API_KEY && OPENROUTER_API_KEY.startsWith('sk-or')) {
+                statusDiv.className = 'api-status connected';
+                statusDiv.innerHTML = '✅ API Key พร้อมใช้งาน (ตัวอักษร ' + OPENROUTER_API_KEY.length + ' ตัว)';
+            } else {
+                statusDiv.className = 'api-status not-connected';
+                statusDiv.innerHTML = '❌ ยังไม่ได้ตั้งค่า API Key';
+            }
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('apiModal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
 
         const chatContainer = document.getElementById('chatContainer');
         const foodInput = document.getElementById('foodInput');
@@ -390,6 +624,19 @@
 - ❌ ไม่ต้องบอกคำเตือนแบบทางการ
 - ❌ ไม่ต้องระบุแหล่งอ้างอิง`;
 
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updateAPIStatus();
+            
+            // Check if API key is set
+            if (!OPENROUTER_API_KEY || !OPENROUTER_API_KEY.startsWith('sk-or')) {
+                setTimeout(() => {
+                    alert('📌 ต้องตั้งค่า API Key ก่อนใช้งาน\n\n👉 คลิกปุ่ม "⚙️ ตั้งค่า API" ด้านขวาบน');
+                    openSettingsModal();
+                }, 500);
+            }
+        });
 
         foodInput.addEventListener('keypress', function(event) {
             if (event.key === 'Enter' && !event.shiftKey) {
@@ -437,6 +684,13 @@
         }
 
         async function sendMessage() {
+            // Check if API key is set
+            if (!OPENROUTER_API_KEY || !OPENROUTER_API_KEY.startsWith('sk-or')) {
+                alert('❌ กรุณาตั้งค่า API Key ก่อน\n\nคลิกปุ่ม "⚙️ ตั้งค่า API" ด้านขวาบน');
+                openSettingsModal();
+                return;
+            }
+
             const userInput = foodInput.value.trim();
             
             if (!userInput) return;
